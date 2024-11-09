@@ -43,7 +43,6 @@ export const signIn = async (req, res) => {
     // res.json({ token })
     // res.send('login route');
 
-    console.log('new token *****************', token)
     const oneDay = 1000 * 60 * 60 * 24;
     res.cookie('token', token, {
         httpOnly: true,
