@@ -15,8 +15,31 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
-app.use(cors({ origin: 'http://localhost:3000' }));
+// app.use(cors({ origin: 'http://localhost:3000' }));
 app.use(cookieParser());
+
+app.use((req, res, next) => {
+    const appToken = req.headers['x-app-token'];
+    if (appToken !== 'sertavion_unique_token') {
+        return res.status(403).json({ msg: 'Access forbidden' });
+    }
+    next();
+});
+
+const cors = require('cors');
+const allowedOrigins = ['http://localhost', 'capacitor://localhost'];
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (allowedOrigins.includes(origin) || !origin) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    allowedHeaders: ['X-App-Token', 'Content-Type'], // додаємо токен до дозволених заголовків
+    credentials: true,
+}));
 
 if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));
