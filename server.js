@@ -32,6 +32,7 @@ const allowedOrigins = ['http://localhost:3000', 'http://localhost', 'capacitor:
 
 app.use(cors({
     origin: (origin, callback) => {
+        console.log(origin, '**************** origin *****************');
         if (allowedOrigins.includes(origin) || !origin) {
             console.log({ msg: '**************** allowed by CORS *****************' });
             callback(null, true);
