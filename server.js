@@ -26,7 +26,6 @@ app.use((req, res, next) => {
     next();
 });
 
-const cors = require('cors');
 const allowedOrigins = ['http://localhost', 'capacitor://localhost'];
 
 app.use(cors({
