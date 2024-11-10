@@ -28,7 +28,13 @@ app.use((req, res, next) => {
     next();
 });
 
-const allowedOrigins = ['http://localhost:3000', 'http://localhost', 'capacitor://localhost'];
+const allowedOrigins = [
+    'http://localhost:3000',
+    'http://localhost',
+    'https://localhost',
+    'capacitor://localhost',
+    // 'file://'
+];
 
 app.use(cors({
     origin: (origin, callback) => {
