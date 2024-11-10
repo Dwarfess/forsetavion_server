@@ -20,7 +20,8 @@ app.use(cookieParser());
 
 app.use((req, res, next) => {
     const appToken = req.headers['x-app-token'];
-    if (appToken !== 'sertavion_unique_token' && req.method !== 'OPTIONS') {
+    const method = req.method;
+    if (appToken !== 'sertavion_unique_token' && (!method || method !== 'OPTIONS')) {
         console.log({ msg: '**************** Access forbidden *****************' });
         return res.status(403).json({ msg: 'Access forbidden' });
     }
