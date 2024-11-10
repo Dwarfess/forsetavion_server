@@ -20,23 +20,26 @@ app.use(cookieParser());
 
 app.use((req, res, next) => {
     const appToken = req.headers['x-app-token'];
-    if (appToken !== 'sertavion_unique_token') {
+    if (appToken !== 'sertavion_unique_token' && req.method !== 'OPTIONS') {
+        console.log({ msg: '**************** Access forbidden *****************' });
         return res.status(403).json({ msg: 'Access forbidden' });
     }
     next();
 });
 
-const allowedOrigins = ['http://localhost', 'capacitor://localhost'];
+const allowedOrigins = ['http://localhost:3000', 'http://localhost', 'capacitor://localhost'];
 
 app.use(cors({
     origin: (origin, callback) => {
         if (allowedOrigins.includes(origin) || !origin) {
+            console.log({ msg: '**************** allowed by CORS *****************' });
             callback(null, true);
         } else {
+            console.log({ msg: '**************** Not allowed by CORS *****************' });
             callback(new Error('Not allowed by CORS'));
         }
     },
-    allowedHeaders: ['X-App-Token', 'Content-Type'], // додаємо токен до дозволених заголовків
+    allowedHeaders: ['X-App-Token', 'Content-Type'],
     credentials: true,
 }));
 
