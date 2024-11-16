@@ -7,6 +7,12 @@ export const createCharacter = async (req, res) => {
     res.status(StatusCodes.CREATED).json(character);
 };
 
+export const getCharacters = async (req, res) => {
+    const characters = await Character.find({});
+
+    res.status(StatusCodes.OK).json(characters);
+};
+
 export const getCharacter = async (req, res) => {
     const { userId } = req.params;
     const character = await Character.findOne({ userId });
@@ -19,7 +25,6 @@ export const getCharacter = async (req, res) => {
 export const updateCharacter = async (req, res) => {
     const { id } = req.params;
 
-    console.log(req.body.nickname, '*******************nickname**********************')
     const updatedCharacter = await Character.findByIdAndUpdate(id, req.body, {
         new: true,
     });

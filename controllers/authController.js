@@ -24,12 +24,6 @@ export const signUp = async (req, res) => {
 };
 
 export const signIn = async (req, res) => {
-    // check if user exists
-    // check if password is correct
-
-    // check if user exists
-    // check if password is correct
-
     let user = await User.findOne({ email: req.body.email }) || await Guest.findOne({ email: req.body.email });
     user = user || await Guest.findOne({ email: req.body.email });
 
@@ -38,10 +32,6 @@ export const signIn = async (req, res) => {
 
     console.log(user)
     const token = createJWT({ userId: user._id, role: user.role });
-    // console.log(token);
-
-    // res.json({ token })
-    // res.send('login route');
 
     const oneDay = 1000 * 60 * 60 * 24;
     res.cookie('token', token, {
@@ -49,7 +39,7 @@ export const signIn = async (req, res) => {
         expires: new Date(Date.now() + oneDay),
         secure: process.env.NODE_ENV === 'production'
     });
-    // res.send('login route');
+
     res.status(StatusCodes.CREATED).json(user);
 };
 
