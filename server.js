@@ -5,11 +5,13 @@ import 'express-async-errors';
 import morgan from 'morgan';
 import * as dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
-import jobRouter from './routers/jobRouter.js';
 import authRouter from './routers/authRouter.js';
-import errorHandlerMiddleware from './middleware/errorHandlerMiddleware.js';
-import {authenticateUser} from "./middleware/authMiddleware.js";
 import characterRouter from './routers/characterRouter.js';
+import battleRouter from "./routers/battleRouter.js";
+import errorHandlerMiddleware from './middleware/errorHandlerMiddleware.js';
+
+import http from 'http'; // Додайте http модуль для створення серверу
+import { initializeSocket } from './socket.js';
 
 dotenv.config();
 
@@ -39,7 +41,6 @@ const allowedOrigins = [
 app.use(cors({
     origin: (origin, callback) => {
         console.log(origin, '**************** origin *****************');
-        console.log(allowedOrigins, '**************** allowedOrigins *****************');
         if (allowedOrigins.includes(origin) || !origin) {
             console.log({ msg: '**************** allowed by CORS *****************' });
             callback(null, true);
@@ -56,10 +57,9 @@ if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));
 }
 
-// app.use('/api/v1/jobs', authenticateUser, jobRouter);
 app.use('/users', authRouter);
 app.use('/characters', characterRouter);
-// app.use('/users', authenticateUser, userRouter);
+app.use('/battles', battleRouter);
 
 // Not Found Middleware
 app.use('*', (req, res) => {
@@ -86,3 +86,22 @@ try {
     console.log(error);
     process.exit(1);
 }
+
+// Створіть HTTP сервер
+// const server = http.createServer(app);
+//
+// try {
+//     await mongoose.connect(process.env.MONGO_URL);
+//
+//     // Ініціалізуйте WebSocket
+//     const io = initializeSocket(server);
+//     console.log('initializeSocket(server) **************************')
+//
+//     // Запуск HTTP сервера
+//     server.listen(port, () => {
+//         console.log(`Server running on PORT ${port}...`);
+//     });
+// } catch (error) {
+//     console.log(error);
+//     process.exit(1);
+// }
