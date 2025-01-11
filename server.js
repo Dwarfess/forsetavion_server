@@ -11,7 +11,7 @@ import battleRouter from "./routers/battleRouter.js";
 import errorHandlerMiddleware from './middleware/errorHandlerMiddleware.js';
 
 import http from 'http'; // Додайте http модуль для створення серверу
-import { initializeSocket } from './socket.js';
+import { initializeSocket } from './controllers/battleController.js';
 
 dotenv.config();
 
@@ -21,7 +21,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use((req, res, next) => {
-    const appToken = req.headers['x-app-token'];
+    const appToken = req.headers['x-app-token'] || req.query.token;
     const method = req.method;
     if (appToken !== 'sertavion_unique_token' && (!method || method !== 'OPTIONS')) {
         console.log({ msg: '**************** Access forbidden *****************' });
@@ -77,31 +77,31 @@ app.use((err, req, res, next) => {
 
 const port = process.env.PORT || 8888;
 
-try {
-    await mongoose.connect(process.env.MONGO_URL);
-    app.listen(port, () => {
-        console.log(`server running on PORT ${port}....`);
-    });
-} catch (error) {
-    console.log(error);
-    process.exit(1);
-}
-
-// Створіть HTTP сервер
-// const server = http.createServer(app);
-//
 // try {
 //     await mongoose.connect(process.env.MONGO_URL);
-//
-//     // Ініціалізуйте WebSocket
-//     const io = initializeSocket(server);
-//     console.log('initializeSocket(server) **************************')
-//
-//     // Запуск HTTP сервера
-//     server.listen(port, () => {
-//         console.log(`Server running on PORT ${port}...`);
+//     app.listen(port, () => {
+//         console.log(`server running on PORT ${port}....`);
 //     });
 // } catch (error) {
 //     console.log(error);
 //     process.exit(1);
 // }
+
+// Створіть HTTP сервер
+const server = http.createServer(app);
+
+try {
+    await mongoose.connect(process.env.MONGO_URL);
+
+    // Ініціалізуйте WebSocket
+    const io = initializeSocket(server);
+    console.log('initializeSocket(server) **************************')
+
+    // Запуск HTTP сервера
+    server.listen(port, () => {
+        console.log(`Server running on PORT ${port}...`);
+    });
+} catch (error) {
+    console.log(error);
+    process.exit(1);
+}
