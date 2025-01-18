@@ -4,9 +4,6 @@ import Battle from '../models/BattleModel.js';
 import { Guest, User } from '../models/UserModel.js';
 import { NotFoundError } from '../errors/customErrors.js';
 
-let connections = {}; // Мапа для збереження підключених клієнтів за battleId
-
-// Функція для ініціалізації WebSocket
 let io = {}; // TODO: refactor this part of code and "let io"
 export const initializeSocket = (server) => {
     io = new Server(server, {
@@ -18,58 +15,27 @@ export const initializeSocket = (server) => {
         }
     });
 
-    // При підключенні нового клієнта
     io.on('connection', (socket) => {
         console.log('A user connected:', socket.id);
-
-        // Відслідковуємо підключення до конкретного battleId
         socket.on('joinBattle', (battleId) => {
             console.log(`User joined battle ${battleId}`);
-            // Створюємо мапу підключених клієнтів
-            if (!connections[battleId]) {
-                connections[battleId] = [];
-            }
 
             socket.battleId = battleId;
-            connections[battleId].push(socket);
             socket.join(battleId);
-
-            console.log('joinBattle connections *****************************', connections);
         });
 
-        // Обробник події battleAction
         socket.on('battleAction', (data) => {
             console.log('Received battle action:', data);
 
-            const { battleId, action, nickname, selectedCardIndex, battleCardFromAnotherPlayer } = data;
-
-            // Оновлюємо стан батлу та передаємо оновлені дані всім підключеним клієнтам
-            io.to(battleId).emit('battleUpdate', {
-                action,
-                nickname,
-                selectedCardIndex,
-                battleCardFromAnotherPlayer,
-            });
+            io.to(data.battleId).emit('battleUpdate', data);
         });
 
-        // Обробник відключення клієнта
         socket.on('disconnect', () => {
             console.log('A user disconnected:', socket.id);
-            // Видаляємо клієнта з мапи підключень при його відключенні
-            // for (const battleId in connections) {
             const battleId = socket.battleId;
-            connections[battleId] = connections[battleId].filter(connectionSocket => connectionSocket.id !== socket.id);
-
-            if (connections[battleId].length === 0) {
-                delete connections[battleId];
-                deleteBattleAfterDisconnection(battleId);
-            }
-            // }
-
-            console.log('disconnect connections *****************************', connections);
+            if (io.sockets.adapter.rooms.get(battleId)) return;
+            deleteBattleAfterDisconnection(battleId);
         });
-
-        console.log('connections *****************************', connections);
     });
 
     return io;
