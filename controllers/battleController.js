@@ -151,7 +151,7 @@ export const updateBattle = (req, res) => {
 }
 
 export const joinBattle = async (req, res) => {
-    const battle = req.body;
+    const battle = req.body.battle;
     const updatedBattle = await Battle.findByIdAndUpdate(battle._id, battle, {
         new: true,
     });
@@ -162,7 +162,7 @@ export const joinBattle = async (req, res) => {
     } else {
         console.log('req.body 2******************', req.body)
         // notifyPlayers(battle._id, updatedBattle);
-        io.to(battle._id).emit('battleUpdate', updatedBattle);
+        io.to(battle._id).emit('battleUpdate', req.body);
         res.status(StatusCodes.OK).json(updatedBattle);
     }
 }
