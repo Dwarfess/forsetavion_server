@@ -8,7 +8,7 @@ let io = {}; // TODO: refactor this part of code and "let io"
 export const initializeSocket = (server) => {
     io = new Server(server, {
         cors: {
-            origin: ['http://localhost:3000'], // Дозволяємо запити з цього домену
+            origin: ['https://forsetavion-server-3.onrender.com/'], // Дозволяємо запити з цього домену
             methods: ['GET', 'POST'],           // Дозволені методи
             allowedHeaders: ['X-App-Token', 'Content-Type'], // Дозволені заголовки
             credentials: true                   // Дозволяємо використання credentials (cookies, headers)
