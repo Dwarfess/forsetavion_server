@@ -92,18 +92,18 @@ const server = http.createServer(app);
 
 try {
 
-    // await mongoose.connect( process.env.MONGO_URL);
-    const mongoUri = process.env.MONGO_URL;
-    if (!mongoUri) {
-        console.error("❌ MONGO_URL is not defined!");
-        process.exit(1);
-    }
-    await mongoose.connect(mongoUri, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-    })
-        .then(() => console.log("✅ Connected to MongoDB"))
-        .catch(err => console.error("❌ MongoDB connection error:", err));
+    await mongoose.connect( process.env.MONGO_URL);
+    // const mongoUri = process.env.MONGO_URL;
+    // if (!mongoUri) {
+    //     console.error("❌ MONGO_URL is not defined!");
+    //     process.exit(1);
+    // }
+    // await mongoose.connect(mongoUri, {
+    //     useNewUrlParser: true,
+    //     useUnifiedTopology: true,
+    // })
+    //     .then(() => console.log("✅ Connected to MongoDB"))
+    //     .catch(err => console.error("❌ MongoDB connection error:", err));
 
     // Ініціалізуйте WebSocket
     const io = initializeSocket(server);
