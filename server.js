@@ -75,7 +75,7 @@ app.use((err, req, res, next) => {
     res.status(500).json({ msg: 'something went wrong' });
 });
 
-const port = process.env.PORT || 8080;
+const port = process.env.PORT || 8888;
 
 // try {
 //     await mongoose.connect(process.env.MONGO_URL);
